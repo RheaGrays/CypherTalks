@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cipher Chat Simulation - Dual User</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <h1> CypherTalks - Talk in Secret</h1>
+            <p>Click on any encrypted message to decrypt it with a key</p>
+        </div>
+
+        <div class="users-container">
+            <div class="user-panel">
+                <div class="user-header user1-header">
+                    <span>👤 USER 1 (Alice)</span>
+                    <span class="info-badge">Sender/Receiver</span>
+                </div>
+                <div class="controls">
+                    <div class="control-row">
+                        <div class="control-item">
+                            <label>Select Cipher</label>
+                            <select id="cipher1">
+                                <option value="shift">Shift Cipher</option>
+                                <option value="vigenere">Vigenère Cipher</option>
+                                <option value="playfair">Playfair Cipher</option>
+                                <option value="railfence">Rail Fence Cipher</option>
+                                <option value="columnar">Columnar Transposition</option>
+                            </select>
+                        </div>
+                        <div class="control-item">
+                            <label>Encryption Key</label>
+                            <input type="text" id="key1" placeholder="Enter key">
+                        </div>
+                    </div>
+                </div>
+                <div class="cipher-info" id="info1">Shift each letter by a fixed number</div>
+                <div class="chat-area" id="chat1"></div>
+                <div class="input-area">
+                    <input type="text" class="message-input" id="input1" placeholder="Type message...">
+                    <button class="send-btn user1-btn" id="send1">Send</button>
+                </div>
+            </div>
+
+            <div class="user-panel">
+                <div class="user-header user2-header">
+                    <span>👤 USER 2 (Bob)</span>
+                    <span class="info-badge">Sender/Receiver</span>
+                </div>
+                <div class="controls">
+                    <div class="control-row">
+                        <div class="control-item">
+                            <label>Select Cipher</label>
+                            <select id="cipher2">
+                                <option value="shift">Shift Cipher</option>
+                                <option value="vigenere">Vigenère Cipher</option>
+                                <option value="playfair">Playfair Cipher</option>
+                                <option value="railfence">Rail Fence Cipher</option>
+                                <option value="columnar">Columnar Transposition</option>
+                            </select>
+                        </div>
+                        <div class="control-item">
+                            <label>Encryption Key</label>
+                            <input type="text" id="key2" placeholder="Enter key">
+                        </div>
+                    </div>
+                </div>
+                <div class="cipher-info" id="info2">Shift each letter by a fixed number</div>
+                <div class="chat-area" id="chat2"></div>
+                <div class="input-area">
+                    <input type="text" class="message-input" id="input2" placeholder="Type message...">
+                    <button class="send-btn user2-btn" id="send2">Send</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="stranger-panel">
+            <div class="stranger-header">
+                <span>👁️ STRANGER VIEW</span>
+                <span class="info-badge">Click messages to attempt decryption</span>
+            </div>
+            <div class="stranger-chat" id="strangerChat"></div>
+        </div>
+    </div>
+
+    <div id="decryptModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>🔓</span> Decrypt Message
+            </div>
+            <div class="modal-body">
+                <div class="modal-info">
+                    <strong>Cipher:</strong> <span id="modalCipher"></span><br>
+                    <strong>Encrypted:</strong> <span id="modalEncrypted"></span>
+                </div>
+                <input type="text" id="decryptKeyInput" class="modal-input" placeholder="Enter decryption key">
+                <div id="decryptResult"></div>
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-primary" id="decryptBtn">Decrypt</button>
+                <button class="modal-btn modal-btn-secondary" id="closeModalBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
