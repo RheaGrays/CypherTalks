@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>About Us — Cypher Talk</title>
+  <link rel="stylesheet" href="../messages-page/main.css">
+  <link rel="stylesheet" href="../userInfo-page/userInfo.css">
+  <link rel="stylesheet" href="about.css">
+</head>
+<body>
+
+  <!-- subtle matrix background canvas (styled in userInfo.css) -->
+  <canvas id="matrixCanvas" aria-hidden="true"></canvas>
+
+  <div class="profile-container">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <a href="../messages-page/main.html" class="btn btn-ghost" title="Back to Messenger">← Back</a>
+    </div>
+
+    <header class="card" style="margin-bottom:16px;">
+      <h1>About Cypher Talk</h1>
+      <p class="small">In a world where digital noise grows louder each day, we created a messaging hub where every connection flows through encrypted pathways—giving you a place to speak openly, share confidently, and connect without compromise.</p>
+    </header>
+
+    <section class="card about-hero">
+      <h2>Our Mission</h2>
+      <p>Our mission is to redefine digital communication by merging cutting-edge encryption technologies with intuitive design, giving users a platform where security becomes the foundation for deeper, smarter, and more confident connections.</p>
+    </section>
+
+    <section class="card" style="margin-top:12px;">
+      <h2>Team</h2>
+      <div id="teamGrid" class="team-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="card" style="margin-top:12px;">
+      <h2>Contact</h2>
+      <p class="small">Questions, partnership or feedback — email us at <a href="mailto:hello@cypher.talk">hello@cypher.talk</a>.</p>
+    </section>
+
+  </div>
+
+  <script src="about.js"></script>
+
+  <script>
+    // Simple subtle matrix background for About page (matches userView)
+    (function(){
+      const canvas = document.getElementById('matrixCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let fontSize = 16;
+      let letters = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZアカサタナハマヤラワ".split("");
+      let columns = Math.floor(window.innerWidth / fontSize) || 1;
+      let drops = [];
+      function initDrops(){
+        columns = Math.floor(window.innerWidth / fontSize) || 1;
+        drops = new Array(columns);
+        for (let i = 0; i < columns; i++) drops[i] = Math.random() * -100;
+      }
+
+      function resize(){
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        initDrops();
+      }
+      window.addEventListener('resize', resize, { passive: true });
+      resize();
+
+      function draw(){
+        ctx.fillStyle = 'rgba(0,0,0,0.08)';
+        ctx.fillRect(0,0,canvas.width, canvas.height);
+        ctx.fillStyle = '#0F0';
+        ctx.font = fontSize + 'px monospace';
+        for (let i=0;i<drops.length;i++){
+          const text = letters[Math.floor(Math.random()*letters.length)];
+          ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+          if (drops[i]*fontSize > canvas.height && Math.random() > 0.975) drops[i]=0;
+          drops[i]++;
+        }
+      }
+
+      setInterval(draw, 40);
+    })();
+  </script>
+</body>
+</html>
