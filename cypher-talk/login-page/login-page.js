@@ -384,6 +384,60 @@ function createAccount() {
     document.querySelector('.strength-text').textContent = 'Password Strength';
 }
 
+// Anonymous sign-in: attempts to create a temporary guest user in the DB,
+// falls back to a local-only guest session if DB insert fails.
+async function signInAnonymously() {
+    const btn = document.getElementById('anonSignBtn');
+    const origText = btn ? btn.textContent : '';
+    if (btn) { btn.textContent = 'Signing in...'; btn.disabled = true; }
+
+    // Generate a reasonably unique guest handle
+    const username = 'guest' + Math.random().toString(36).slice(2, 9);
+    const password = Math.random().toString(36).slice(2, 12);
+    const email = `${username}@matrix.com`;
+
+    try {
+        showAlert('Signing in anonymously...', 'info');
+
+        // Try to create a DB user (reuses existing signUp flow)
+        const result = await AuthService.signUp(username, password, email);
+
+        if (result.success && result.user) {
+            // Persist session and redirect
+            localStorage.setItem('currentUser', JSON.stringify({
+                id: result.user.id,
+                username: result.user.username,
+                email: result.user.email,
+                anonymous: true
+            }));
+            showAlert('Signed in as guest', 'success');
+            setTimeout(() => window.location.href = '/messages-page/main.html', 700);
+            return;
+        }
+
+        // If DB signup failed, fallback to local-only guest session
+        const anonSession = { id: `local-${Date.now()}`, username, anonymous: true };
+        localStorage.setItem('currentUser', JSON.stringify(anonSession));
+        showAlert('Signed in locally as guest (offline)', 'success');
+        setTimeout(() => window.location.href = '/messages-page/main.html', 700);
+
+    } catch (err) {
+        console.error('Anonymous sign-in failed:', err);
+        const anonSession = { id: `local-${Date.now()}`, username, anonymous: true };
+        localStorage.setItem('currentUser', JSON.stringify(anonSession));
+        showAlert('Signed in locally as guest (offline)', 'success');
+        setTimeout(() => window.location.href = '/messages-page/main.html', 700);
+    } finally {
+        if (btn) { btn.textContent = origText; btn.disabled = false; }
+    }
+}
+
+// Wire anonymous button when DOM is ready
+document.addEventListener('DOMContentLoaded', function () {
+    const anonBtn = document.getElementById('anonSignBtn');
+    if (anonBtn) anonBtn.addEventListener('click', signInAnonymously);
+});
+
 // Update closeModal function
 function closeModal() {
     const modal = document.getElementById('account-modal');

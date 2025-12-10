@@ -374,6 +374,27 @@ input::placeholder {
     box-shadow: 0 0 20px rgba(255, 0, 255, 0.6);
 }
 
+/* Stack auth action buttons vertically and center them for symmetry */
+.auth-actions{
+        display:flex;
+        flex-direction:column;
+        gap:8px;
+        align-items:center;
+        width:100%;
+        margin-top:8px;
+}
+.auth-actions .create-account-btn, .auth-actions #anonSignBtn{
+        width:100%;
+        max-width:360px;
+}
+
+@media (min-width:700px){
+    /* keep stacked on small screens but allow side-by-side on wide screens if desired */
+    .auth-actions{
+        flex-direction:column; /* remain vertical to match user's request */
+    }
+}
+
 /* Password strength indicator colors */
 .strength-weak .strength-bar::after {
     width: 33%;
