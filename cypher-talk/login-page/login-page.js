@@ -640,7 +640,91 @@ style.textContent = `
 document.head.appendChild(style);
 
 function forgotPassword() {
-    showAlert('Password reset feature coming soon!', 'info');
+    // Open a small modal asking for email or username and call Supabase reset
+    openForgotPasswordModal();
+}
+
+function openForgotPasswordModal() {
+    if (document.getElementById('forgot-password-modal')) {
+        document.getElementById('forgot-password-modal').classList.add('show');
+        return;
+    }
+
+    const modal = document.createElement('div');
+    modal.id = 'forgot-password-modal';
+    modal.className = 'modal show';
+
+    const content = document.createElement('div');
+    content.className = 'modal-content';
+    content.style.maxWidth = '420px';
+
+    content.innerHTML = `
+        <span class="close-modal" id="forgot-close">&times;</span>
+        <h2>Reset Password</h2>
+        <p style="margin-bottom:12px;color:rgba(255,255,255,0.8);">Enter your email or username. We'll send a password reset link if an account exists.</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+            <input id="forgot-identifier" placeholder="Email or username" style="padding:10px;border-radius:6px;border:1px solid #00ff9f;background:rgba(0,0,0,0.7);color:#00ff9f;" />
+            <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;">
+                <button id="forgot-cancel" class="cancel-btn">Cancel</button>
+                <button id="forgot-submit" class="create-btn">Send Reset Link</button>
+            </div>
+        </div>
+    `;
+
+    modal.appendChild(content);
+    document.body.appendChild(modal);
+
+    // Handlers
+    document.getElementById('forgot-close').addEventListener('click', closeForgotModal);
+    document.getElementById('forgot-cancel').addEventListener('click', (e) => { e.preventDefault(); closeForgotModal(); });
+    document.getElementById('forgot-submit').addEventListener('click', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('forgot-identifier').value.trim();
+        if (!id) {
+            showAlert('Please enter your email or username', 'error');
+            return;
+        }
+
+        // Determine email: if value contains @ treat as email, otherwise assume username and append domain
+        let email = id;
+        if (!id.includes('@')) email = `${id}@matrix.com`;
+
+        try {
+            // Optionally provide a redirect URL to the password reset page (adjust as needed)
+            const redirectTo = window.location.origin + '/login-page/login-page.html';
+            const { data, error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+
+            if (error) {
+                console.error('Reset error:', error);
+                // Don't reveal whether account exists — show generic message
+                showAlert('If an account exists for that address, a reset link has been sent.', 'success');
+            } else {
+                showAlert('If an account exists for that address, a reset link has been sent.', 'success');
+            }
+        } catch (err) {
+            console.error('Reset exception:', err);
+            showAlert('Unable to send reset link. Please try again later.', 'error');
+        } finally {
+            closeForgotModal();
+        }
+    });
+
+    // submit on Enter
+    document.getElementById('forgot-identifier').addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+            ev.preventDefault();
+            document.getElementById('forgot-submit').click();
+        }
+    });
+}
+
+function closeForgotModal() {
+    const modal = document.getElementById('forgot-password-modal');
+    if (!modal) return;
+    modal.classList.remove('show');
+    setTimeout(() => {
+        if (modal.parentNode) modal.parentNode.removeChild(modal);
+    }, 220);
 }
 
 function showHelp() {
@@ -660,6 +744,10 @@ window.addEventListener('click', function (e) {
     const modal = document.getElementById('account-modal');
     if (e.target === modal) {
         closeModal();
+    }
+    const forgotModal = document.getElementById('forgot-password-modal');
+    if (e.target === forgotModal) {
+        closeForgotModal();
     }
 });
 
@@ -687,5 +775,6 @@ document.addEventListener('keydown', function (e) {
     // Escape to close modal
     if (e.key === 'Escape') {
         closeModal();
+        closeForgotModal();
     }
 }); 
